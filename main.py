@@ -13,14 +13,12 @@ from telegram.ext import (
     filters
 )
 
-# --- CONFIG ---
 dotenv.load_dotenv()
 client = OpenAI(api_key=os.getenv("API_KEY"))
 BOT_APIKEY = os.getenv("BOT_APIKEY")
 FAV_FILE = "favorites.json"
 
 
-# --- STORAGE ---
 def load_favorites():
     if not os.path.exists(FAV_FILE):
         return {}
@@ -53,7 +51,7 @@ def remove_favorite(user_id, index):
         save_favorites(data)
 
 
-# --- CLEAN JSON ---
+
 def clean_json(text: str):
     text = text.strip()
 
@@ -69,7 +67,7 @@ def parse_books(content: str):
     try:
         data = json.loads(content)
 
-        # 🔥 ключевая фиксация
+   
         if isinstance(data, dict) and "books" in data:
             return data["books"]
 
@@ -88,7 +86,7 @@ def parse_books(content: str):
             return []
 
 
-# --- GPT ---
+
 def get_books(description: str):
     prompt = f"""
 Дай 5 книг по описанию: {description}
@@ -121,7 +119,7 @@ def get_books(description: str):
         return []
 
 
-# --- SEND BOOK ---
+
 async def send_book(update, context, book, index=None):
     message = update.message or update.callback_query.message
 
@@ -151,7 +149,6 @@ async def send_book(update, context, book, index=None):
         await message.reply_text(text, reply_markup=keyboard)
 
 
-# --- COMMANDS ---
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("""
 📚 Я твой помощник по книгам!
@@ -217,7 +214,7 @@ async def recommendation(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await send_book(update, context, book, i)
 
 
-# --- MESSAGE ---
+
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🔎 Ищу...")
 
@@ -231,7 +228,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await send_book(update, context, book, i)
 
 
-# --- CALLBACKS ---
+
 async def handle_like(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -257,7 +254,7 @@ async def handle_remove(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.edit_message_text("❌ Удалено")
 
 
-# --- MAIN ---
+
 app = ApplicationBuilder().token(BOT_APIKEY).build()
 
 app.add_handler(CommandHandler("start", start))
